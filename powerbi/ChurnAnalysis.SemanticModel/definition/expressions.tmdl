@@ -1,0 +1,6 @@
+/// Folder that contains this project. Change it if you move or clone the repository.
+expression ProjectFolder = "C:\Users\Atithi\Desktop\CustomerChurnPrediction" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 91b0e262-087d-5321-a873-32de24190b35
+
+	annotation PBI_ResultType = Text
+

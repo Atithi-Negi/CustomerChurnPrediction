@@ -1,0 +1,11 @@
+Feature,CatBoost,XGBoost,LightGBM,Mean
+Support Calls,0.2201,0.2667,0.3098,0.2655
+Payment Delay,0.2222,0.1687,0.1757,0.1888
+Total Spend,0.1294,0.1425,0.1482,0.1400
+Age,0.1013,0.1013,0.0877,0.0968
+Contract Length,0.1108,0.0838,0.0881,0.0942
+Gender,0.1045,0.0730,0.0708,0.0828
+Tenure,0.0393,0.0630,0.0415,0.0479
+Last Interaction,0.0434,0.0513,0.0438,0.0461
+Usage Frequency,0.0255,0.0382,0.0296,0.0311
+Subscription Type,0.0036,0.0116,0.0049,0.0067

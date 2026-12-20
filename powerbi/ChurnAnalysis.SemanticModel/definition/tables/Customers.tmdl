@@ -1,0 +1,323 @@
+table Customers
+	lineageTag: c8486155-22a5-573d-a16e-7e6313488466
+
+	/// Number of customers in the current selection
+	measure Customers = COUNTROWS(Customers)
+		formatString: #,0
+		displayFolder: Core
+		lineageTag: a9e2cbec-d5a5-57a8-a541-a6d501634c9c
+
+	/// Customers who churned
+	measure 'Churned Customers' = CALCULATE([Customers], KEEPFILTERS(Customers[Churn] = 1))
+		formatString: #,0
+		displayFolder: Core
+		lineageTag: e4147acc-97fb-5494-aaca-f49fdd73b204
+
+	/// Customers who stayed
+	measure 'Retained Customers' = [Customers] - [Churned Customers]
+		formatString: #,0
+		displayFolder: Core
+		lineageTag: 7c0b5869-407a-5d55-a932-206a6070a89a
+
+	/// Share of customers who churned
+	measure 'Churn Rate' = DIVIDE([Churned Customers], [Customers])
+		formatString: 0.0%
+		displayFolder: Core
+		lineageTag: 19172b00-754e-5b0e-ba56-05b54b6758b9
+
+	/// Share of the selected customers
+	measure 'Share of Customers' = DIVIDE([Customers], CALCULATE([Customers], ALLSELECTED(Customers)))
+		formatString: 0.0%
+		displayFolder: Core
+		lineageTag: c7cd6300-8665-509c-bfd2-3e45d55fa998
+
+	/// Total spend of selected customers
+	measure 'Total Customer Spend' = SUM(Customers[Total Spend])
+		formatString: #,0,,.0"M"
+		displayFolder: Spend
+		lineageTag: e004fbe4-4e3d-5926-be66-721b521bb7f0
+
+	/// Total spend of customers who churned
+	measure 'Spend of Churned Customers' = CALCULATE([Total Customer Spend], KEEPFILTERS(Customers[Churn] = 1))
+		formatString: #,0,,.0"M"
+		displayFolder: Spend
+		lineageTag: 3083a770-1897-5c9d-b433-c5fd23131c49
+
+	/// Share of spend that came from customers who churned
+	measure 'Churned Share of Spend' = DIVIDE([Spend of Churned Customers], [Total Customer Spend])
+		formatString: 0.0%
+		displayFolder: Spend
+		lineageTag: 855e6b4a-3150-590b-a083-538e26cb39b3
+
+	/// Average age
+	measure 'Avg Age' = AVERAGE(Customers[Age])
+		formatString: #,0.0
+		displayFolder: Averages
+		lineageTag: cb5967db-a7da-50a9-bc63-7d0c2d1d5aab
+
+	/// Average tenure
+	measure 'Avg Tenure (months)' = AVERAGE(Customers[Tenure])
+		formatString: #,0.0
+		displayFolder: Averages
+		lineageTag: 05dcd14e-a38c-581e-a14d-e042c9c83344
+
+	/// Average support calls
+	measure 'Avg Support Calls' = AVERAGE(Customers[Support Calls])
+		formatString: #,0.0
+		displayFolder: Averages
+		lineageTag: beb9e6cc-2900-50fb-bdb1-7a610dc2b13d
+
+	/// Average payment delay
+	measure 'Avg Payment Delay (days)' = AVERAGE(Customers[Payment Delay])
+		formatString: #,0.0
+		displayFolder: Averages
+		lineageTag: 56d62ec3-51e4-5c00-b972-8db1d4e88c8d
+
+	/// Average usage frequency
+	measure 'Avg Usage Frequency' = AVERAGE(Customers[Usage Frequency])
+		formatString: #,0.0
+		displayFolder: Averages
+		lineageTag: 3a0ba988-d224-511e-acd5-0874887453b9
+
+	/// Average total spend
+	measure 'Avg Spend' = AVERAGE(Customers[Total Spend])
+		formatString: #,0.0
+		displayFolder: Averages
+		lineageTag: 1d12d1dc-fa53-53df-a931-8b2e73846747
+
+	/// Average last interaction
+	measure 'Avg Days Since Interaction' = AVERAGE(Customers[Last Interaction])
+		formatString: #,0.0
+		displayFolder: Averages
+		lineageTag: 5c4d3bc7-d9bf-5e98-8daa-7bd665e65a78
+
+	/// Churn rate of customers who have the selected risk flag
+	measure 'Churn With Risk Flag' = SWITCH(SELECTEDVALUE('Risk Drivers'[Driver]), "Monthly contract", CALCULATE([Churn Rate], KEEPFILTERS(Customers[Contract Length] = "Monthly")), "More than 5 support calls", CALCULATE([Churn Rate], KEEPFILTERS(Customers[Support Calls] > 5)), "Payment over 20 days late", CALCULATE([Churn Rate], KEEPFILTERS(Customers[Payment Delay] > 20)), "Age over 50", CALCULATE([Churn Rate], KEEPFILTERS(Customers[Age] > 50)), "Spend under 500", CALCULATE([Churn Rate], KEEPFILTERS(Customers[Total Spend] < 500)))
+		formatString: 0.0%
+		displayFolder: Risk drivers
+		lineageTag: bb4a0b93-20be-51e9-b016-1b46877a5af9
+
+	/// Churn rate of customers who do not have the selected risk flag
+	measure 'Churn Without Risk Flag' = SWITCH(SELECTEDVALUE('Risk Drivers'[Driver]), "Monthly contract", CALCULATE([Churn Rate], KEEPFILTERS(Customers[Contract Length] <> "Monthly")), "More than 5 support calls", CALCULATE([Churn Rate], KEEPFILTERS(Customers[Support Calls] <= 5)), "Payment over 20 days late", CALCULATE([Churn Rate], KEEPFILTERS(Customers[Payment Delay] <= 20)), "Age over 50", CALCULATE([Churn Rate], KEEPFILTERS(Customers[Age] <= 50)), "Spend under 500", CALCULATE([Churn Rate], KEEPFILTERS(Customers[Total Spend] >= 500)))
+		formatString: 0.0%
+		displayFolder: Risk drivers
+		lineageTag: a32a4a6e-d131-532e-abef-514bfcb87749
+
+	/// Customers who have the selected risk flag
+	measure 'Customers With Risk Flag' = SWITCH(SELECTEDVALUE('Risk Drivers'[Driver]), "Monthly contract", CALCULATE([Customers], KEEPFILTERS(Customers[Contract Length] = "Monthly")), "More than 5 support calls", CALCULATE([Customers], KEEPFILTERS(Customers[Support Calls] > 5)), "Payment over 20 days late", CALCULATE([Customers], KEEPFILTERS(Customers[Payment Delay] > 20)), "Age over 50", CALCULATE([Customers], KEEPFILTERS(Customers[Age] > 50)), "Spend under 500", CALCULATE([Customers], KEEPFILTERS(Customers[Total Spend] < 500)))
+		formatString: #,0
+		displayFolder: Risk drivers
+		lineageTag: cc74b187-5303-54e7-87a5-b92e4debd4c4
+
+	/// Difference in churn rate with and without the flag
+	measure 'Churn Uplift' = [Churn With Risk Flag] - [Churn Without Risk Flag]
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Risk drivers
+		lineageTag: ecd4fae2-180e-5db6-85c9-dd07f7b8d1f0
+
+	/// Customers with at least one risk flag
+	measure 'Customers With Any Flag' = CALCULATE([Customers], KEEPFILTERS(Customers[Risk Flags] >= 1))
+		formatString: #,0
+		displayFolder: Risk drivers
+		lineageTag: aeaaf346-520b-5b9c-a67d-c85e0325bfb6
+
+	/// Churn rate with at least one risk flag
+	measure 'Churn With Any Flag' = CALCULATE([Churn Rate], KEEPFILTERS(Customers[Risk Flags] >= 1))
+		formatString: 0.0%
+		displayFolder: Risk drivers
+		lineageTag: 933089d1-f285-538f-8a0e-e8c30d15774d
+
+	/// Churn rate with no risk flags
+	measure 'Churn With No Flags' = CALCULATE([Churn Rate], KEEPFILTERS(Customers[Risk Flags] = 0))
+		formatString: 0.0%
+		displayFolder: Risk drivers
+		lineageTag: 82bb4258-eac4-583d-93f8-9da8b1f6ec7e
+
+	/// Churn rate with three or more risk flags
+	measure 'Churn With 3+ Flags' = CALCULATE([Churn Rate], KEEPFILTERS(Customers[Risk Flags] >= 3))
+		formatString: 0.0%
+		displayFolder: Risk drivers
+		lineageTag: e04c98eb-6cce-59bb-8157-36e66cddea04
+
+	column Age
+		dataType: int64
+		formatString: 0
+		lineageTag: aee9ca92-3a84-529c-a9ed-02ca18837e04
+		summarizeBy: none
+		sourceColumn: Age
+
+	column Tenure
+		dataType: int64
+		formatString: 0
+		lineageTag: a0f27aad-e615-5f82-b482-a214e85aab70
+		summarizeBy: none
+		sourceColumn: Tenure
+
+	column 'Usage Frequency'
+		dataType: int64
+		formatString: 0
+		lineageTag: 369f9505-79c7-5ee9-9388-edc663c6477e
+		summarizeBy: none
+		sourceColumn: Usage Frequency
+
+	column 'Support Calls'
+		dataType: int64
+		formatString: 0
+		lineageTag: 982386b3-e7f2-5542-919f-709e579c5348
+		summarizeBy: none
+		sourceColumn: Support Calls
+
+	column 'Payment Delay'
+		dataType: int64
+		formatString: 0
+		lineageTag: 5c129895-7c7f-5218-bf6a-143e01f85b20
+		summarizeBy: none
+		sourceColumn: Payment Delay
+
+	column 'Total Spend'
+		dataType: int64
+		formatString: 0
+		lineageTag: 777cab86-8894-5256-a36c-dcb93460a894
+		summarizeBy: none
+		sourceColumn: Total Spend
+
+	column 'Last Interaction'
+		dataType: int64
+		formatString: 0
+		lineageTag: e61e87f3-c44d-570a-aa06-8adb1604164c
+		summarizeBy: none
+		sourceColumn: Last Interaction
+
+	column Gender
+		dataType: string
+		lineageTag: 8d3f608e-a130-58bd-b383-5623056da6b9
+		summarizeBy: none
+		sourceColumn: Gender
+
+	column 'Subscription Type'
+		dataType: string
+		lineageTag: 54c81f3c-d483-5af4-ab5b-37de9e32c6b5
+		summarizeBy: none
+		sourceColumn: Subscription Type
+		sortByColumn: 'Subscription Order'
+
+	column 'Contract Length'
+		dataType: string
+		lineageTag: fbc1a978-8604-5352-bbd8-5afda8e6d888
+		summarizeBy: none
+		sourceColumn: Contract Length
+		sortByColumn: 'Contract Order'
+
+	column Churn
+		dataType: int64
+		formatString: 0
+		lineageTag: 21eede1c-78d9-5d6d-9305-357e686105bc
+		summarizeBy: none
+		sourceColumn: Churn
+
+	column 'Contract Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c69db010-2f2a-5956-9196-bcf2e8441488
+		summarizeBy: none
+		sourceColumn: Contract Order
+
+	column 'Subscription Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 84ae665b-2f27-57e4-ae0b-cf4abbf69638
+		summarizeBy: none
+		sourceColumn: Subscription Order
+
+	column Status = IF(Customers[Churn] = 1, "Churned", "Retained")
+		dataType: string
+		lineageTag: 997f37bf-cca3-5ee6-ae15-9b61373cd305
+		summarizeBy: none
+
+	column 'Age Band' = SWITCH(TRUE(), Customers[Age] <= 25, "18-25", Customers[Age] <= 35, "26-35", Customers[Age] <= 45, "36-45", Customers[Age] <= 50, "46-50", "51-65")
+		dataType: string
+		lineageTag: 0b66b7e4-740a-55da-a284-b7972be8d97b
+		summarizeBy: none
+		sortByColumn: 'Age Band Order'
+
+	column 'Age Band Order' = SWITCH(TRUE(), Customers[Age] <= 25, 1, Customers[Age] <= 35, 2, Customers[Age] <= 45, 3, Customers[Age] <= 50, 4, 5)
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f32bfe61-6492-5eaa-84ed-820494000de7
+		summarizeBy: none
+
+	column 'Tenure Band' = SWITCH(TRUE(), Customers[Tenure] <= 12, "1-12", Customers[Tenure] <= 24, "13-24", Customers[Tenure] <= 36, "25-36", Customers[Tenure] <= 48, "37-48", "49-60")
+		dataType: string
+		lineageTag: a2bbdaae-d583-5b68-930f-6f195f849597
+		summarizeBy: none
+		sortByColumn: 'Tenure Band Order'
+
+	column 'Tenure Band Order' = SWITCH(TRUE(), Customers[Tenure] <= 12, 1, Customers[Tenure] <= 24, 2, Customers[Tenure] <= 36, 3, Customers[Tenure] <= 48, 4, 5)
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4f8b0840-1ff1-502d-bff1-194b6b42703b
+		summarizeBy: none
+
+	column 'Spend Band' = SWITCH(TRUE(), Customers[Total Spend] <= 299, "100-299", Customers[Total Spend] <= 499, "300-499", Customers[Total Spend] <= 699, "500-699", Customers[Total Spend] <= 899, "700-899", "900-1000")
+		dataType: string
+		lineageTag: 9f3afc37-b895-5b6f-802f-65313cbb44d4
+		summarizeBy: none
+		sortByColumn: 'Spend Band Order'
+
+	column 'Spend Band Order' = SWITCH(TRUE(), Customers[Total Spend] <= 299, 1, Customers[Total Spend] <= 499, 2, Customers[Total Spend] <= 699, 3, Customers[Total Spend] <= 899, 4, 5)
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 65e86b01-85e4-5da3-9a3d-756a488e34ac
+		summarizeBy: none
+
+	column 'Support Band' = SWITCH(TRUE(), Customers[Support Calls] <= 2, "0-2 calls", Customers[Support Calls] <= 5, "3-5 calls", Customers[Support Calls] <= 8, "6-8 calls", "9-10 calls")
+		dataType: string
+		lineageTag: 4e854ce1-40e7-574b-9e15-c937ca986606
+		summarizeBy: none
+		sortByColumn: 'Support Band Order'
+
+	column 'Support Band Order' = SWITCH(TRUE(), Customers[Support Calls] <= 2, 1, Customers[Support Calls] <= 5, 2, Customers[Support Calls] <= 8, 3, 4)
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9dbca6db-f6ab-5180-a53a-7bec86ebff24
+		summarizeBy: none
+
+	column 'Delay Band' = SWITCH(TRUE(), Customers[Payment Delay] <= 10, "0-10 days", Customers[Payment Delay] <= 15, "11-15 days", Customers[Payment Delay] <= 20, "16-20 days", "21-30 days")
+		dataType: string
+		lineageTag: d7f7f1df-9b66-5633-ae0e-f8d0c6158771
+		summarizeBy: none
+		sortByColumn: 'Delay Band Order'
+
+	column 'Delay Band Order' = SWITCH(TRUE(), Customers[Payment Delay] <= 10, 1, Customers[Payment Delay] <= 15, 2, Customers[Payment Delay] <= 20, 3, 4)
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1fd76c52-770f-5720-9a34-f4e8008a86dd
+		summarizeBy: none
+
+	column 'Risk Flags' = IF(Customers[Contract Length] = "Monthly", 1, 0) + IF(Customers[Support Calls] > 5, 1, 0) + IF(Customers[Payment Delay] > 20, 1, 0) + IF(Customers[Age] > 50, 1, 0) + IF(Customers[Total Spend] < 500, 1, 0)
+		dataType: int64
+		formatString: 0
+		lineageTag: 251ca1a9-0b7a-5f24-8d2b-7ec1bb76944d
+		summarizeBy: none
+
+	partition Customers = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(ProjectFolder & "\data\processed\customers.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"Age", Int64.Type}, {"Tenure", Int64.Type}, {"Usage Frequency", Int64.Type}, {"Support Calls", Int64.Type}, {"Payment Delay", Int64.Type}, {"Total Spend", Int64.Type}, {"Last Interaction", Int64.Type}, {"Gender", type text}, {"Subscription Type", type text}, {"Contract Length", type text}, {"Churn", Int64.Type}}, "en-US"),
+				    ContractOrder = Table.AddColumn(Typed, "Contract Order", each if [Contract Length] = "Monthly" then 1 else if [Contract Length] = "Quarterly" then 2 else 3, Int64.Type),
+				    SubscriptionOrder = Table.AddColumn(ContractOrder, "Subscription Order", each if [Subscription Type] = "Basic" then 1 else if [Subscription Type] = "Standard" then 2 else 3, Int64.Type)
+				in
+				    SubscriptionOrder
+
+	annotation PBI_ResultType = Table
+

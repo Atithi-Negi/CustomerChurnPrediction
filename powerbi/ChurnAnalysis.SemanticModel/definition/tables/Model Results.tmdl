@@ -1,0 +1,116 @@
+table 'Model Results'
+	lineageTag: 7b141aac-b9e8-58e0-a9f0-80d355d3fd3a
+
+	measure 'Model Accuracy' = AVERAGE('Model Results'[Accuracy])
+		formatString: 0.00%
+		lineageTag: 258a2e64-151e-5050-9a2c-d1d68845bef1
+
+	measure 'Model Precision' = AVERAGE('Model Results'[Precision])
+		formatString: 0.00%
+		lineageTag: b6c823e6-1370-5629-ac7a-f354716c79d5
+
+	measure 'Model Recall' = AVERAGE('Model Results'[Recall])
+		formatString: 0.00%
+		lineageTag: 655053a6-5cd5-5f04-8af1-8077f96a820a
+
+	measure 'Model F1' = AVERAGE('Model Results'[F1])
+		formatString: 0.00%
+		lineageTag: bf09af94-163c-592f-bdf7-13dca7b4652f
+
+	measure 'Model ROC AUC' = AVERAGE('Model Results'[ROC AUC])
+		formatString: 0.000
+		lineageTag: 11eb5435-d108-5e44-93cb-73417d007aa5
+
+	measure 'Model PR AUC' = AVERAGE('Model Results'[PR AUC])
+		formatString: 0.000
+		lineageTag: 9e920b02-f9d9-584f-bfa8-68fa41907e6b
+
+	measure 'Model Brier Score' = AVERAGE('Model Results'[Brier Score])
+		formatString: 0.000
+		lineageTag: 587e3978-2051-5048-9343-c4467575a2f5
+
+	measure 'Model Specificity' = AVERAGE('Model Results'[Specificity])
+		formatString: 0.00%
+		lineageTag: f07dd9c4-3cf2-4a5a-a0bb-775ad01bb1cd
+
+	column Model
+		dataType: string
+		lineageTag: 7451034c-12b7-5b77-8b3c-0007d6c5308a
+		summarizeBy: none
+		sourceColumn: Model
+
+	column Customers
+		dataType: int64
+		isHidden
+		lineageTag: 744e9cd4-20ff-5365-9360-e59d74f4cd7f
+		summarizeBy: none
+		sourceColumn: Customers
+
+	column Accuracy
+		dataType: double
+		isHidden
+		lineageTag: a47e1cb5-ebad-50a4-a0a9-60988688d66b
+		summarizeBy: none
+		sourceColumn: Accuracy
+
+	column Precision
+		dataType: double
+		isHidden
+		lineageTag: 1b422d79-62b7-544f-b384-cbc9ac3c6ce8
+		summarizeBy: none
+		sourceColumn: Precision
+
+	column Recall
+		dataType: double
+		isHidden
+		lineageTag: cbc36554-5ced-5739-aa25-a188cdc29169
+		summarizeBy: none
+		sourceColumn: Recall
+
+	column F1
+		dataType: double
+		isHidden
+		lineageTag: f1348fea-ac32-571d-af00-8ec4dd9e7ef5
+		summarizeBy: none
+		sourceColumn: F1
+
+	column 'ROC AUC'
+		dataType: double
+		isHidden
+		lineageTag: 2cef975f-93f8-5153-8f69-f40606f091b5
+		summarizeBy: none
+		sourceColumn: ROC AUC
+
+	column 'PR AUC'
+		dataType: double
+		isHidden
+		lineageTag: a818bd35-7d5e-5392-98b9-27eca65af686
+		summarizeBy: none
+		sourceColumn: PR AUC
+
+	column 'Brier Score'
+		dataType: double
+		isHidden
+		lineageTag: 4a21aba0-1294-5072-980c-ce801cdc0749
+		summarizeBy: none
+		sourceColumn: Brier Score
+
+	column Specificity
+		dataType: double
+		isHidden
+		lineageTag: c0d277ba-a6c9-4a24-bf83-4c630bbf602f
+		summarizeBy: none
+		sourceColumn: Specificity
+
+	partition 'Model Results' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(ProjectFolder & "\reports\model_metrics.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Headers, {{"Model", type text}, {"Customers", Int64.Type}, {"Accuracy", type number}, {"Precision", type number}, {"Recall", type number}, {"Specificity", type number}, {"F1", type number}, {"ROC AUC", type number}, {"PR AUC", type number}, {"Brier Score", type number}}, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

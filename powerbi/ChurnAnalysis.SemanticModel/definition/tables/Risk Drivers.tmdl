@@ -1,0 +1,23 @@
+/// Disconnected helper table: lets one chart compare all five risk flags
+table 'Risk Drivers'
+	lineageTag: ad3642e8-97e5-529b-8404-f0cb3e1c466a
+
+	column 'Driver Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8c6e5889-76b8-55b5-b105-884c94f913fe
+		summarizeBy: none
+		sourceColumn: [Driver Order]
+
+	column Driver
+		dataType: string
+		lineageTag: f31849b6-944b-5b08-b265-6c048e796924
+		summarizeBy: none
+		sourceColumn: [Driver]
+		sortByColumn: 'Driver Order'
+
+	partition 'Risk Drivers' = calculated
+		mode: import
+		source = DATATABLE("Driver Order", INTEGER, "Driver", STRING, {{1, "Monthly contract"}, {2, "More than 5 support calls"}, {3, "Payment over 20 days late"}, {4, "Age over 50"}, {5, "Spend under 500"}})
+

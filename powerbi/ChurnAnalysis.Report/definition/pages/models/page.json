@@ -1,0 +1,180 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/1.0.0/schema.json",
+  "name": "models",
+  "displayName": "Model results",
+  "displayOption": "FitToPage",
+  "height": 810,
+  "width": 1440,
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F3F5F8'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F3F5F8'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "models_slicer",
+      "target": "models_acc",
+      "type": "NoFilter"
+    },
+    {
+      "source": "models_slicer",
+      "target": "models_errors",
+      "type": "NoFilter"
+    },
+    {
+      "source": "models_slicer",
+      "target": "models_tab",
+      "type": "NoFilter"
+    },
+    {
+      "source": "models_acc",
+      "target": "models_kpi0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "models_acc",
+      "target": "models_kpi1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "models_acc",
+      "target": "models_kpi2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "models_acc",
+      "target": "models_kpi3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "models_acc",
+      "target": "models_kpi4",
+      "type": "NoFilter"
+    },
+    {
+      "source": "models_acc",
+      "target": "models_errors",
+      "type": "NoFilter"
+    },
+    {
+      "source": "models_acc",
+      "target": "models_tab",
+      "type": "NoFilter"
+    },
+    {
+      "source": "models_errors",
+      "target": "models_kpi0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "models_errors",
+      "target": "models_kpi1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "models_errors",
+      "target": "models_kpi2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "models_errors",
+      "target": "models_kpi3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "models_errors",
+      "target": "models_kpi4",
+      "type": "NoFilter"
+    },
+    {
+      "source": "models_errors",
+      "target": "models_acc",
+      "type": "NoFilter"
+    },
+    {
+      "source": "models_errors",
+      "target": "models_tab",
+      "type": "NoFilter"
+    },
+    {
+      "source": "models_tab",
+      "target": "models_kpi0",
+      "type": "NoFilter"
+    },
+    {
+      "source": "models_tab",
+      "target": "models_kpi1",
+      "type": "NoFilter"
+    },
+    {
+      "source": "models_tab",
+      "target": "models_kpi2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "models_tab",
+      "target": "models_kpi3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "models_tab",
+      "target": "models_kpi4",
+      "type": "NoFilter"
+    },
+    {
+      "source": "models_tab",
+      "target": "models_acc",
+      "type": "NoFilter"
+    },
+    {
+      "source": "models_tab",
+      "target": "models_errors",
+      "type": "NoFilter"
+    }
+  ]
+}

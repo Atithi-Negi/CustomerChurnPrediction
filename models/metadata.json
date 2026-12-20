@@ -1,0 +1,74 @@
+{
+  "selected_model": "XGBoost",
+  "selection_reason": "CatBoost, XGBoost, LightGBM were within one standard deviation on ROC AUC, so the choice went to the best cross-validated F1 (then prediction speed): XGBoost.",
+  "features": [
+    "Age",
+    "Tenure",
+    "Usage Frequency",
+    "Support Calls",
+    "Payment Delay",
+    "Total Spend",
+    "Last Interaction",
+    "Gender",
+    "Subscription Type",
+    "Contract Length"
+  ],
+  "models": {
+    "CatBoost": {
+      "params": {
+        "iterations": 200,
+        "learning_rate": 0.06882781667554574,
+        "depth": 8,
+        "l2_leaf_reg": 1.4535023742349935
+      },
+      "threshold": 0.195,
+      "churn_rate_by_risk": {
+        "High": 0.9836456288091158,
+        "Low": 0.002312056370136262,
+        "Medium": 0.8498004887252931
+      }
+    },
+    "XGBoost": {
+      "params": {
+        "n_estimators": 450,
+        "learning_rate": 0.1123173354234197,
+        "max_depth": 8,
+        "reg_lambda": 0.6878747447779656,
+        "subsample": 0.849479885107347,
+        "colsample_bytree": 0.9732376141770489
+      },
+      "threshold": 0.22,
+      "churn_rate_by_risk": {
+        "High": 0.935668555873224,
+        "Low": 0.0010491412584514156,
+        "Medium": 0.850414363395345
+      }
+    },
+    "LightGBM": {
+      "params": {
+        "n_estimators": 200,
+        "learning_rate": 0.03387400555547192,
+        "max_depth": 8,
+        "reg_lambda": 12.567074779976997,
+        "subsample": 0.6654669162211468,
+        "colsample_bytree": 0.9998965226745584,
+        "num_leaves": 255
+      },
+      "threshold": 0.14,
+      "churn_rate_by_risk": {
+        "High": 0.991752972765631,
+        "Low": 0.0009547500438405632,
+        "Medium": 0.8485186451044234
+      }
+    }
+  },
+  "seed": 2024,
+  "development_rows": 404164,
+  "versions": {
+    "catboost": "1.2.10",
+    "xgboost": "3.4.1",
+    "lightgbm": "4.7.0",
+    "scikit-learn": "1.10.0",
+    "pandas": "3.1.2"
+  }
+}
