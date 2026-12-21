@@ -6,7 +6,6 @@ import json
 import joblib
 import numpy as np
 import pandas as pd
-import shap
 
 from . import config as C
 from . import models
@@ -36,7 +35,6 @@ class ChurnPredictor:
         self.threshold = self.metadata["models"][self.name]["threshold"]
         self.churn_rate_by_risk = self.metadata["models"][self.name]["churn_rate_by_risk"]
         self.model = joblib.load(models_dir / f"{self.name.lower()}.joblib")
-        self._explainer = None
 
     def predict(self, customers: pd.DataFrame) -> pd.DataFrame:
         """Return churn probability, prediction and risk level for each customer."""
@@ -49,17 +47,13 @@ class ChurnPredictor:
         }, index=customers.index)
 
     def explain(self, customer: pd.DataFrame) -> pd.DataFrame:
-        """SHAP contributions for one customer: positive values push towards churn."""
+        """How much each detail moves this customer's churn score: positive values push towards churn."""
         X = clean_features(customer)
         if len(X) != 1:
             raise ValidationError("Explanations are available for one customer at a time.")
-        if self._explainer is None:
-            self._explainer = shap.TreeExplainer(self.model)
-        values = self._explainer.shap_values(models.to_input(self.name, X))
-        values = np.asarray(values[1] if isinstance(values, list) else values)
-        values = values[..., 1] if values.ndim == 3 else values
+        values = models.contributions(self.name, self.model, X)
         out = pd.DataFrame({"Detail": C.FEATURES, "Value": [X.iloc[0][c] for c in C.FEATURES],
-                            "Impact": values.reshape(-1).astype(float)})
+                            "Impact": values.reshape(-1)})
         return out.sort_values("Impact", key=np.abs, ascending=False, ignore_index=True)
 
     @staticmethod

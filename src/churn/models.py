@@ -3,9 +3,9 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
-from catboost import CatBoostClassifier
+from catboost import CatBoostClassifier, Pool
 from lightgbm import LGBMClassifier
-from xgboost import XGBClassifier
+from xgboost import DMatrix, XGBClassifier
 
 from . import config as C
 
@@ -42,6 +42,24 @@ def fit(name: str, params: dict, X: pd.DataFrame, y: pd.Series):
 
 def churn_probability(name: str, model, X: pd.DataFrame) -> np.ndarray:
     return model.predict_proba(to_input(name, X))[:, 1].astype(float)
+
+
+def contributions(name: str, model, X: pd.DataFrame) -> np.ndarray:
+    """Per-feature contributions to the churn log-odds, one row per customer.
+
+    Uses each library's built-in contribution output. The contributions plus a
+    baseline (the last column, dropped here) add up to the model's raw score.
+    """
+    X = to_input(name, X)
+    if name == "CatBoost":
+        values = model.get_feature_importance(Pool(X, cat_features=C.CATEGORICAL), type="ShapValues")
+    elif name == "XGBoost":
+        values = model.get_booster().predict(DMatrix(X, enable_categorical=True), pred_contribs=True)
+    elif name == "LightGBM":
+        values = model.predict(X, pred_contrib=True)
+    else:
+        raise ValueError(f"Unknown model: {name}")
+    return np.asarray(values, dtype=float)[:, :-1]
 
 
 def search_space(name: str, trial) -> dict:

@@ -12,7 +12,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-import shap
 from sklearn.metrics import (
     average_precision_score,
     confusion_matrix,
@@ -106,13 +105,11 @@ def plot_comparison(table):
     save(fig, "metric_comparison")
 
 
-def plot_shap(fitted, holdout):
+def plot_feature_contributions(fitted, holdout):
     sample = holdout.sample(4000, random_state=C.SEED)
     importance = {}
     for name, model in fitted.items():
-        values = shap.TreeExplainer(model).shap_values(models.to_input(name, sample))
-        values = values[1] if isinstance(values, list) else np.asarray(values)
-        values = values[..., 1] if values.ndim == 3 else values
+        values = models.contributions(name, model, sample)
         share = np.abs(values).mean(axis=0)
         importance[name] = share / share.sum()
     table = pd.DataFrame(importance, index=C.FEATURES)
@@ -124,9 +121,9 @@ def plot_shap(fitted, holdout):
     ax.set_yticks(range(len(table)), table.index)
     ax.xaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1, decimals=0))
     ax.grid(axis="y", visible=False)
-    ax.set(title="Which details drive the predictions", xlabel="Share of total SHAP importance (4,000 holdout customers)")
+    ax.set(title="Which details drive the predictions", xlabel="Share of total contribution to the churn score (4,000 holdout customers)")
     ax.legend(loc="lower right")
-    save(fig, "shap_importance")
+    save(fig, "feature_contributions")
     table.sort_values("Mean", ascending=False).rename_axis("Feature").to_csv(C.REPORTS_DIR / "feature_importance.csv", float_format="%.4f")
 
 
@@ -159,7 +156,7 @@ def write_report(table, cv, meta):
         "## Holdout results (scored after the choice was made)",
         f"{table['Customers'].iloc[0]:,} customers the models never saw. Specificity is the share of non-churners correctly identified.",
         to_markdown(table.drop(columns="Customers"), pct), holdout_note(table, winner), "![Model comparison](figures/metric_comparison.png)",
-        "## Charts", *[f"![{t}](figures/{f}.png)" for t, f in (("ROC and precision-recall curves", "roc_and_pr_curves"), ("Confusion matrices", "confusion_matrices"), ("Calibration", "calibration"), ("SHAP importance", "shap_importance"))],
+        "## Charts", *[f"![{t}](figures/{f}.png)" for t, f in (("ROC and precision-recall curves", "roc_and_pr_curves"), ("Confusion matrices", "confusion_matrices"), ("Calibration", "calibration"), ("Feature contributions", "feature_contributions"))],
     ]
     (C.REPORTS_DIR / "MODEL_COMPARISON.md").write_text("\n\n".join(sections) + "\n", encoding="utf-8")
 
@@ -183,7 +180,7 @@ def main() -> None:
     plot_confusion(holdout, probs, thresholds)
     plot_calibration(holdout, probs)
     plot_comparison(table)
-    plot_shap(fitted, holdout)
+    plot_feature_contributions(fitted, holdout)
     write_report(table, cv, meta)
     print(table.drop(columns="Customers").round(4).to_string(index=False))
     print(f"\nSelected model: {meta['selected_model']}")

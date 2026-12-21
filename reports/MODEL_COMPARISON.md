@@ -36,4 +36,4 @@ The three models are within 0.10 percentage points of each other on accuracy.
 
 ![Calibration](figures/calibration.png)
 
-![SHAP importance](figures/shap_importance.png)
+![Feature contributions](figures/feature_contributions.png)
